@@ -1,0 +1,2183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧠 Quiz Killer - Teknik Kompilasi & Pengolahan Citra</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-card: #1a1a25;
+            --accent-purple: #8b5cf6;
+            --accent-pink: #ec4899;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-orange: #f59e0b;
+            --text-primary: #ffffff;
+            --text-secondary: #a1a1aa;
+            --text-muted: #71717a;
+            --border-color: #27272a;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 20% 80%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(236, 72, 153, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 40%, rgba(59, 130, 246, 0.1) 0%, transparent 40%);
+            animation: bgFloat 20s ease-in-out infinite;
+        }
+
+        @keyframes bgFloat {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(5deg); }
+            66% { transform: translate(-20px, 20px) rotate(-5deg); }
+        }
+
+        /* Floating Particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--accent-purple);
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: particleFloat 15s infinite;
+        }
+
+        .particle:nth-child(2) { left: 20%; animation-delay: -2s; background: var(--accent-pink); }
+        .particle:nth-child(3) { left: 40%; animation-delay: -4s; background: var(--accent-blue); }
+        .particle:nth-child(4) { left: 60%; animation-delay: -6s; background: var(--accent-green); }
+        .particle:nth-child(5) { left: 80%; animation-delay: -8s; background: var(--accent-orange); }
+
+        @keyframes particleFloat {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            10% { opacity: 0.3; }
+            90% { opacity: 0.3; }
+            100% { transform: translateY(-100vh) scale(1); opacity: 0; }
+        }
+
+        /* Container */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: clamp(1.8rem, 5vw, 2.5rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink), var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            animation: titleGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes titleGlow {
+            0%, 100% { filter: drop-shadow(0 0 20px rgba(139, 92, 246, 0.5)); }
+            50% { filter: drop-shadow(0 0 40px rgba(236, 72, 153, 0.8)); }
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .header .emoji-bounce {
+            display: inline-block;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Menu Selection */
+        .menu-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        @media (min-width: 600px) {
+            .menu-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .menu-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.05) 100%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .menu-card:hover::before {
+            opacity: 1;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            border-color: var(--accent-purple);
+            box-shadow: 0 20px 60px rgba(139, 92, 246, 0.3);
+        }
+
+        .menu-card:active {
+            transform: translateY(-4px) scale(0.98);
+        }
+
+        .menu-card .icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .menu-card h3 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .menu-card p {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        .menu-card .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-top: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-pg { background: rgba(16, 185, 129, 0.2); color: var(--accent-green); }
+        .badge-essay { background: rgba(245, 158, 11, 0.2); color: var(--accent-orange); }
+        .badge-tk { background: rgba(139, 92, 246, 0.2); color: var(--accent-purple); }
+
+        /* Quiz Container */
+        .quiz-container {
+            display: none;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .progress-text {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .progress-score {
+            font-size: 0.85rem;
+            color: var(--accent-green);
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--bg-card);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-purple), var(--accent-pink));
+            border-radius: 10px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Question Card */
+        .question-card {
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .question-number {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink));
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+
+        /* Options */
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 14px;
+            padding: 16px 20px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .option-btn:hover::before {
+            left: 100%;
+        }
+
+        .option-btn:hover {
+            border-color: var(--accent-purple);
+            transform: translateX(5px);
+            background: rgba(139, 92, 246, 0.1);
+        }
+
+        .option-btn:active {
+            transform: scale(0.98);
+        }
+
+        .option-letter {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--glass-bg);
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+            border: 1px solid var(--glass-border);
+        }
+
+        .option-btn.correct {
+            border-color: var(--accent-green);
+            background: rgba(16, 185, 129, 0.15);
+            animation: correctPulse 0.5s ease;
+        }
+
+        .option-btn.correct .option-letter {
+            background: var(--accent-green);
+            color: white;
+        }
+
+        .option-btn.wrong {
+            border-color: var(--accent-red);
+            background: rgba(239, 68, 68, 0.15);
+            animation: wrongShake 0.5s ease;
+        }
+
+        .option-btn.wrong .option-letter {
+            background: var(--accent-red);
+            color: white;
+        }
+
+        @keyframes correctPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+
+        /* Feedback */
+        .feedback {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 14px;
+            display: none;
+            animation: fadeInUp 0.4s ease;
+        }
+
+        .feedback.correct {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .feedback.wrong {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .feedback-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .feedback.correct .feedback-header { color: var(--accent-green); }
+        .feedback.wrong .feedback-header { color: var(--accent-red); }
+
+        .feedback-text {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        /* Essay Section */
+        .essay-card {
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .essay-question {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .answer-section {
+            margin-bottom: 25px;
+        }
+
+        .answer-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            width: fit-content;
+        }
+
+        .label-drama {
+            background: rgba(236, 72, 153, 0.15);
+            color: var(--accent-pink);
+        }
+
+        .label-formal {
+            background: rgba(59, 130, 246, 0.15);
+            color: var(--accent-blue);
+        }
+
+        .label-origin {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--accent-orange);
+        }
+
+        .answer-content {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 18px;
+            font-size: 0.95rem;
+            line-height: 1.8;
+            border-left: 3px solid var(--accent-purple);
+        }
+
+        .answer-content.drama-style {
+            border-left-color: var(--accent-pink);
+            font-style: italic;
+        }
+
+        .answer-content.formal-style {
+            border-left-color: var(--accent-blue);
+        }
+
+        .answer-content.origin-style {
+            border-left-color: var(--accent-orange);
+        }
+
+        .highlight {
+            background: rgba(139, 92, 246, 0.2);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .keyword {
+            color: var(--accent-green);
+            font-weight: 600;
+        }
+
+        /* Navigation Buttons */
+        .nav-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 16px 24px;
+            border: none;
+            border-radius: 14px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-back {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-back:hover {
+            background: var(--bg-secondary);
+            border-color: var(--accent-purple);
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink));
+            color: white;
+            box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn-next:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 30px rgba(139, 92, 246, 0.5);
+        }
+
+        .btn-next:active {
+            transform: translateY(0);
+        }
+
+        .btn-menu {
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            padding: 12px 20px;
+            margin-bottom: 20px;
+        }
+
+        .btn-menu:hover {
+            color: var(--text-primary);
+            border-color: var(--accent-purple);
+        }
+
+        /* Results Screen */
+        .results-container {
+            text-align: center;
+            padding: 40px 20px;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .results-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        .results-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--accent-green), var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .results-score {
+            font-size: 3rem;
+            font-weight: 800;
+            margin: 20px 0;
+            color: var(--accent-green);
+        }
+
+        .results-detail {
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-purple);
+        }
+
+        /* Mobile Optimizations */
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+
+            .header {
+                padding: 30px 15px;
+            }
+
+            .menu-card {
+                padding: 20px;
+            }
+
+            .question-card, .essay-card {
+                padding: 20px;
+            }
+
+            .option-btn {
+                padding: 14px 16px;
+            }
+
+            .nav-buttons {
+                flex-direction: column;
+            }
+
+            .answer-content {
+                padding: 14px;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Hidden class */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Show class */
+        .show {
+            display: block !important;
+        }
+
+        /* Code Block */
+        .code-block {
+            background: #1e1e2e;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+        }
+
+        .code-block .symbol {
+            color: #f9e2af;
+        }
+
+        .code-block .arrow {
+            color: #cba6f7;
+        }
+
+        .code-block .terminal {
+            color: #a6e3a1;
+        }
+
+        /* Tree visualization */
+        .tree-container {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 15px 0;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            line-height: 1.4;
+            overflow-x: auto;
+        }
+
+        .tree-node {
+            color: var(--accent-purple);
+            font-weight: bold;
+        }
+
+        .tree-leaf {
+            color: var(--accent-green);
+        }
+
+        /* Warning Box */
+        .warning-box {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 12px;
+            padding: 15px;
+            margin: 15px 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .warning-box .icon {
+            font-size: 1.5rem;
+        }
+
+        .warning-box .text {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        /* Tips Box */
+        .tips-box {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 12px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .tips-box .title {
+            color: var(--accent-green);
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tips-box .content {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+    <div class="particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1><span class="emoji-bounce">🧠</span> Quiz Killer</h1>
+            <p>Latihan UTS Teknik Kompilasi & Pengolahan Citra</p>
+            <p style="margin-top: 8px; font-size: 0.8rem; color: var(--accent-purple);">
+                "Hack Otak dengan Drama & Logika"
+            </p>
+        </header>
+
+        <!-- Main Menu -->
+        <div id="mainMenu" class="menu-container">
+            <div class="menu-card" onclick="startQuiz('citraPG')">
+                <span class="icon">🖼️</span>
+                <h3>Pengolahan Citra</h3>
+                <p>Pilihan Ganda - 10 Soal dengan pengacakan otomatis</p>
+                <span class="badge badge-pg">Pilihan Ganda</span>
+            </div>
+
+            <div class="menu-card" onclick="startQuiz('citraEssay')">
+                <span class="icon">📝</span>
+                <h3>Citra Essay</h3>
+                <p>Pembahasan lengkap untuk persiapan essay UTS</p>
+                <span class="badge badge-essay">Essay</span>
+            </div>
+
+            <div class="menu-card" onclick="startQuiz('tkFirstFollow')">
+                <span class="icon">🎯</span>
+                <h3>First & Follow Set</h3>
+                <p>20 Poin - Si Anak Emas & Stalker</p>
+                <span class="badge badge-tk">Teknik Kompilasi</span>
+            </div>
+
+            <div class="menu-card" onclick="startQuiz('tkAmbigu')">
+                <span class="icon">🌳</span>
+                <h3>Grammar Ambigu</h3>
+                <p>30 Poin - Si Cowok Selingkuh (2 Pohon)</p>
+                <span class="badge badge-tk">Teknik Kompilasi</span>
+            </div>
+
+            <div class="menu-card" onclick="startQuiz('tkBruteForce')">
+                <span class="icon">💪</span>
+                <h3>Brute Force</h3>
+                <p>50 Poin - Jomblo yang Pantang Menyerah</p>
+                <span class="badge badge-tk">Teknik Kompilasi</span>
+            </div>
+
+            <div class="menu-card" onclick="startQuiz('allTK')">
+                <span class="icon">🔥</span>
+                <h3>Simulasi 100 Poin</h3>
+                <p>Latihan combo: First/Follow + Ambigu + Brute Force</p>
+                <span class="badge badge-tk" style="background: rgba(239, 68, 68, 0.2); color: var(--accent-red);">FULL COMBO</span>
+            </div>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quizContainer" class="quiz-container">
+            <button class="nav-btn btn-menu" onclick="backToMenu()">
+                ← Kembali ke Menu
+            </button>
+
+            <!-- Progress -->
+            <div class="progress-container">
+                <div class="progress-header">
+                    <span class="progress-text" id="progressText">Soal 1 dari 10</span>
+                    <span class="progress-score" id="scoreText">Skor: 0</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 10%"></div>
+                </div>
+            </div>
+
+            <!-- Question Area -->
+            <div id="questionArea"></div>
+
+            <!-- Navigation -->
+            <div class="nav-buttons" id="navButtons">
+                <button class="nav-btn btn-next" id="nextBtn" onclick="nextQuestion()">
+                    Lanjut <span>→</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Container -->
+        <div id="resultsContainer" class="quiz-container results-container hidden">
+            <div class="results-icon">🎉</div>
+            <h2 class="results-title">Quiz Selesai!</h2>
+            <div class="results-score" id="finalScore">0/10</div>
+            <p class="results-detail" id="resultsDetail">Kamu menjawab dengan benar!</p>
+            <button class="nav-btn btn-next" onclick="backToMenu()" style="max-width: 300px; margin: 0 auto;">
+                🏠 Kembali ke Menu
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // DATA SOAL PILIHAN GANDA - PENGOLAHAN CITRA
+        // ==========================================
+        const citraPGQuestions = [
+            {
+                question: "Unsur terkecil dari sebuah citra digital yang memiliki nilai koordinat (x, y) dan intensitas warna tertentu disebut sebagai...",
+                options: [
+                    { letter: "A", text: "Voxel", correct: false },
+                    { letter: "B", text: "Pixel", correct: true },
+                    { letter: "C", text: "Bit", correct: false },
+                    { letter: "D", text: "Resolution", correct: false }
+                ],
+                explanation: "Pixel (Picture Element) adalah elemen terkecil penyusun citra digital. Voxel untuk 3D, Bit untuk data biner, Resolution adalah jumlah pixel.",
+                formalAnswer: "Pixel adalah elemen terkecil citra digital dengan koordinat (x,y) dan nilai intensitas."
+            },
+            {
+                question: "Manakah filter di bawah ini yang paling efektif untuk menghilangkan noise jenis \"salt-and-pepper\" (bintik putih dan hitam) tanpa terlalu mengaburkan tepi objek?",
+                options: [
+                    { letter: "A", text: "Mean Filter", correct: false },
+                    { letter: "B", text: "Gaussian Filter", correct: false },
+                    { letter: "C", text: "Median Filter", correct: true },
+                    { letter: "D", text: "High-pass Filter", correct: false }
+                ],
+                explanation: "Median Filter mengambil nilai tengah dari tetangga pixel, sehingga noise ekstrem (hitam/putih) diabaikan. Mean/Gaussian malah merata-ratakan noise.",
+                formalAnswer: "Median Filter efektif untuk salt-and-pepper noise karena nilai ekstrem akan dieliminasi oleh nilai tengah."
+            },
+            {
+                question: "Teknik pengolahan citra yang bertujuan untuk meratakan distribusi nilai intensitas pixel agar citra memiliki kontras yang lebih baik disebut...",
+                options: [
+                    { letter: "A", text: "Image Segmentation", correct: false },
+                    { letter: "B", text: "Thresholding", correct: false },
+                    { letter: "C", text: "Histogram Equalization", correct: true },
+                    { letter: "D", text: "Morphological Operation", correct: false }
+                ],
+                explanation: "Histogram Equalization mendistribusikan ulang intensitas pixel agar histogram menjadi lebih merata (flat), meningkatkan kontras.",
+                formalAnswer: "Histogram Equalization meratakan distribusi intensitas untuk meningkatkan kontras citra."
+            },
+            {
+                question: "Pada operasi smoothing menggunakan Gaussian Blur, apa efek yang terjadi pada citra jika nilai standar deviasi (σ) dinaikkan?",
+                options: [
+                    { letter: "A", text: "Citra menjadi lebih tajam", correct: false },
+                    { letter: "B", text: "Citra menjadi lebih gelap", correct: false },
+                    { letter: "C", text: "Citra menjadi lebih kabur (blur)", correct: true },
+                    { letter: "D", text: "Noise pada citra bertambah", correct: false }
+                ],
+                explanation: "Sigma (σ) besar = kernel Gaussian lebih lebar = rata-rata dari lebih banyak pixel tetangga = lebih kabur/blur.",
+                formalAnswer: "Semakin besar σ, semakin luas area smoothing, sehingga citra semakin blur."
+            },
+            {
+                question: "Manakah di bawah ini yang BUKAN merupakan operator atau metode yang digunakan untuk mendeteksi tepi (edge detection) dalam sebuah citra?",
+                options: [
+                    { letter: "A", text: "Sobel", correct: false },
+                    { letter: "B", text: "Canny", correct: false },
+                    { letter: "C", text: "Prewitt", correct: false },
+                    { letter: "D", text: "Dilation", correct: true }
+                ],
+                explanation: "Dilation adalah operasi morfologi untuk memperbesar/menebalkan objek, bukan deteksi tepi. Sobel, Canny, Prewitt adalah edge detector.",
+                formalAnswer: "Dilation adalah operasi morfologi, bukan edge detection. Sobel, Canny, Prewitt adalah edge detector."
+            },
+            {
+                question: "Model warna yang memisahkan informasi intensitas (kecerahan) dari informasi warna (chromaticity) dan dianggap lebih mendekati cara mata manusia mempersepsikan warna adalah...",
+                options: [
+                    { letter: "A", text: "RGB (Red, Green, Blue)", correct: false },
+                    { letter: "B", text: "CMYK (Cyan, Magenta, Yellow, Key)", correct: false },
+                    { letter: "C", text: "HSI/HSV (Hue, Saturation, Intensity/Value)", correct: true },
+                    { letter: "D", text: "Bitmap", correct: false }
+                ],
+                explanation: "HSI/HSV memisahkan Hue (warna), Saturation (kepekatan), Intensity (kecerahan) - mirip persepsi mata manusia. RGB mencampur semuanya.",
+                formalAnswer: "HSI/HSV memisahkan intensitas dan chromaticity, sesuai persepsi visual manusia."
+            },
+            {
+                question: "Operasi morfologi yang bertujuan untuk \"mengikis\" bagian tepi objek pada citra biner, yang mengakibatkan objek menjadi lebih kecil atau memisahkan dua objek yang saling bersentuhan tipis, disebut...",
+                options: [
+                    { letter: "A", text: "Dilation (Dilasi)", correct: false },
+                    { letter: "B", text: "Erosion (Erosi)", correct: true },
+                    { letter: "C", text: "Region Growing", correct: false },
+                    { letter: "D", text: "Interpolation", correct: false }
+                ],
+                explanation: "Erosi mengikis/memperkecil objek. Dilasi memperbesar. Region Growing untuk segmentasi. Interpolation untuk resizing.",
+                formalAnswer: "Erosion mengikis tepi objek biner sehingga objek menjadi lebih kecil."
+            },
+            {
+                question: "Transformasi matematika yang digunakan untuk memindahkan representasi citra dari domain spasial (spatial domain) ke domain frekuensi (frequency domain) adalah...",
+                options: [
+                    { letter: "A", text: "Transformasi Fourier (FFT)", correct: true },
+                    { letter: "B", text: "Transformasi Hough", correct: false },
+                    { letter: "C", text: "Histogram Equalization", correct: false },
+                    { letter: "D", text: "Operasi Konvolusi", correct: false }
+                ],
+                explanation: "Fourier Transform mengubah sinyal dari domain waktu/spasial ke domain frekuensi. Hough untuk deteksi bentuk geometris.",
+                formalAnswer: "Transformasi Fourier (FFT) mengkonversi citra dari domain spasial ke domain frekuensi."
+            },
+            {
+                question: "Metode penentuan nilai ambang batas (thresholding) secara otomatis yang bekerja dengan cara mencari nilai threshold yang meminimalkan varians dalam kelas adalah...",
+                options: [
+                    { letter: "A", text: "Canny Edge Detection", correct: false },
+                    { letter: "B", text: "Sobel Operator", correct: false },
+                    { letter: "C", text: "Otsu's Method", correct: true },
+                    { letter: "D", text: "Gaussian Filter", correct: false }
+                ],
+                explanation: "Otsu's Method mencari threshold optimal dengan meminimalkan within-class variance atau memaksimalkan between-class variance.",
+                formalAnswer: "Otsu's Method menentukan threshold otomatis dengan meminimalkan within-class variance."
+            },
+            {
+                question: "Jenis kompresi citra di mana data yang dimampatkan tidak dapat dikembalikan utuh 100% ke bentuk aslinya saat didekompresi, namun menghasilkan ukuran file yang jauh lebih kecil (contohnya pada format JPEG), disebut...",
+                options: [
+                    { letter: "A", text: "Lossless Compression", correct: false },
+                    { letter: "B", text: "Lossy Compression", correct: true },
+                    { letter: "C", text: "Run-Length Encoding", correct: false },
+                    { letter: "D", text: "Lempel-Ziv-Welch (LZW)", correct: false }
+                ],
+                explanation: "Lossy = kehilangan data, ukuran kecil (JPEG). Lossless = data utuh (PNG). RLE dan LZW adalah teknik lossless.",
+                formalAnswer: "Lossy Compression menghilangkan sebagian data untuk kompresi maksimal (contoh: JPEG)."
+            }
+        ];
+
+        // Ketik "lanjutkan" untuk mendapatkan BAGIAN 2
+        // yang berisi: Data Essay Citra, Data Teknik Kompilasi,
+        // dan penjelasan detail dengan gaya "Drama" dan "Formal"
+    </script>
+</body>
+</html>
+    <script>
+        // ==========================================
+        // LANJUTAN DARI BAGIAN 1 - TAMBAHKAN SETELAH citraPGQuestions
+        // ==========================================
+
+        // ==========================================
+        // DATA ESSAY - PENGOLAHAN CITRA
+        // ==========================================
+        const citraEssayQuestions = [
+            {
+                title: "Image Enhancement vs Image Restoration",
+                question: "Jelaskan perbedaan antara Image Enhancement dan Image Restoration!",
+                dramaTrigger: "🎭 Enhancement = MAKE UP (Subjektif, biar cantik). Restoration = OPERASI PLASTIK REKONSTRUKSI (Objektif, biar balik normal).",
+                sections: [
+                    {
+                        label: "🧠 Cara Ingat (Drama)",
+                        type: "drama",
+                        content: `Bayangkan kamu punya foto jelek:<br><br>
+                        <b>Enhancement</b> = Kamu edit pakai filter Instagram, tambah brightness, contrast biar <span class="keyword">kelihatan cantik di mata orang</span>. Gak peduli foto aslinya kayak gimana, yang penting BAGUS dilihat.<br><br>
+                        <b>Restoration</b> = Foto kamu rusak (buram karena kamera goyang, ada noise). Kamu bawa ke ahli forensik untuk <span class="keyword">dikembalikan seperti kondisi asli</span> sebelum rusak. Butuh matematika untuk menghitung kerusakannya.`
+                    },
+                    {
+                        label: "📝 Jawaban Formal UTS",
+                        type: "formal",
+                        content: `<b>Image Enhancement:</b><br>
+                        Teknik pengolahan citra yang bertujuan untuk <span class="highlight">meningkatkan kualitas visual</span> citra agar lebih sesuai dengan kebutuhan manusia atau mesin. Bersifat <span class="keyword">subjektif</span> karena tidak ada standar mutlak "bagus".<br>
+                        Contoh: Peningkatan kontras, brightness adjustment, sharpening.<br><br>
+                        <b>Image Restoration:</b><br>
+                        Teknik pengolahan citra yang bertujuan untuk <span class="highlight">mengembalikan citra ke kondisi asli</span> sebelum terdegradasi. Bersifat <span class="keyword">objektif</span> karena memerlukan model matematis dari degradasi yang terjadi.<br>
+                        Contoh: Menghilangkan motion blur, denoising berdasarkan model noise.`
+                    },
+                    {
+                        label: "💡 Poin Penting",
+                        type: "origin",
+                        content: `<b>Kata Kunci yang WAJIB ditulis:</b><br>
+                        • Enhancement → "meningkatkan kualitas visual", "subjektif"<br>
+                        • Restoration → "mengembalikan ke kondisi asli", "objektif", "model matematis degradasi"`
+                    }
+                ]
+            },
+            {
+                title: "Dithering (Average, Ordered, Dither Noise)",
+                question: "Jelaskan apa itu Dithering dan perbedaan antara Average Dithering, Ordered Dithering, dan Dither Noise!",
+                dramaTrigger: "🎭 Dithering = TIPU MATA dengan titik-titik. Kayak lukisan pointilisme atau koran cetak.",
+                sections: [
+                    {
+                        label: "🧠 Cara Ingat (Drama)",
+                        type: "drama",
+                        content: `Bayangkan kamu cuma punya 2 spidol: HITAM dan PUTIH. Tapi kamu disuruh gambar wajah dengan gradasi abu-abu. Gimana caranya?<br><br>
+                        <b>Dithering</b> = Kamu bikin titik-titik! Makin banyak titik hitam = makin gelap. Makin sedikit = makin terang. Dari jauh mata tertipu lihat abu-abu!<br><br>
+                        <b>Average Dithering</b> = "Kalau lebih terang dari rata-rata kelas, jadi PUTIH. Kalau lebih gelap, jadi HITAM." Simpel tapi kasar.<br><br>
+                        <b>Ordered Dithering</b> = Pakai "jadwal piket" (matrix threshold). Setiap pixel dibandingkan dengan posisinya di matrix. Hasilnya lebih rapi kayak pola.<br><br>
+                        <b>Dither Noise</b> = Tabur noise random sebelum threshold. Hasilnya lebih natural tapi berisik.`
+                    },
+                    {
+                        label: "📝 Jawaban Formal UTS",
+                        type: "formal",
+                        content: `<b>Dithering:</b><br>
+                        Teknik untuk <span class="highlight">menciptakan ilusi warna atau gradasi</span> dengan menggunakan pola titik-titik dari warna terbatas. Biasa digunakan untuk mereduksi kedalaman warna.<br><br>
+                        <b>Average Dithering:</b><br>
+                        Metode paling sederhana yang membandingkan nilai pixel dengan <span class="keyword">nilai rata-rata (threshold global)</span>. Jika pixel > threshold → putih, jika < threshold → hitam.<br>
+                        Kelebihan: Cepat. Kekurangan: Hasil kasar, detail hilang.<br><br>
+                        <b>Ordered Dithering:</b><br>
+                        Menggunakan <span class="keyword">matrix threshold (Bayer Matrix)</span> yang berulang. Setiap pixel dibandingkan dengan nilai threshold pada posisi yang bersesuaian di matrix.<br>
+                        Kelebihan: Hasil lebih halus dan berpola teratur.<br><br>
+                        <b>Dither Noise (Random Dithering):</b><br>
+                        Menambahkan <span class="keyword">noise acak</span> pada citra sebelum dilakukan thresholding.<br>
+                        Kelebihan: Hasil lebih natural. Kekurangan: Ada noise yang terlihat.`
+                    },
+                    {
+                        label: "💡 Poin Penting",
+                        type: "origin",
+                        content: `<b>Perbedaan Utama:</b><br>
+                        • Average → threshold tunggal (rata-rata)<br>
+                        • Ordered → matrix threshold (Bayer Matrix)<br>
+                        • Noise → random noise sebelum threshold<br><br>
+                        <b>Semua dithering bertujuan:</b> Mengurangi jumlah warna sambil mempertahankan persepsi visual.`
+                    }
+                ]
+            },
+            {
+                title: "Image Compression, Analysis, Reconstruction",
+                question: "Jelaskan perbedaan Image Compression, Image Analysis, dan Image Reconstruction!",
+                dramaTrigger: "🎭 Compression = DIET (kecilkan ukuran). Analysis = AUTOPSI (bedah isinya). Reconstruction = BANGUN ULANG dari puing.",
+                sections: [
+                    {
+                        label: "🧠 Cara Ingat (Drama)",
+                        type: "drama",
+                        content: `<b>Image Compression</b> = Kamu mau kirim foto ke pacar tapi kuota sekarat. Solusi? <span class="keyword">DIET</span>! Kecilkan ukuran file. Ada 2 cara:<br>
+                        - Lossy: Potong bagian yang "gak penting" (kayak JPEG)<br>
+                        - Lossless: Packing rapi tanpa buang apapun (kayak ZIP/PNG)<br><br>
+                        <b>Image Analysis</b> = Kamu jadi detektif. <span class="keyword">AUTOPSI</span> gambar untuk cari informasi: "Ada berapa objek? Bentuknya apa? Dimana lokasinya?"<br><br>
+                        <b>Image Reconstruction</b> = Kamu punya potongan-potongan puzzle (data tidak lengkap). Tugas kamu <span class="keyword">BANGUN ULANG</span> gambar utuh. Contoh: CT Scan rebuild dari banyak sinar X.`
+                    },
+                    {
+                        label: "📝 Jawaban Formal UTS",
+                        type: "formal",
+                        content: `<b>Image Compression:</b><br>
+                        Proses <span class="highlight">mengurangi ukuran data citra</span> untuk efisiensi penyimpanan dan transmisi.<br>
+                        • <b>Lossy:</b> Menghilangkan data redundan (contoh: JPEG)<br>
+                        • <b>Lossless:</b> Memampatkan tanpa kehilangan data (contoh: PNG, GIF)<br><br>
+                        <b>Image Analysis:</b><br>
+                        Proses <span class="highlight">mengekstrak informasi dan fitur</span> dari citra secara otomatis. Meliputi segmentasi, deteksi objek, pengenalan pola, dan pengukuran properti objek.<br>
+                        Contoh: Menghitung jumlah sel dalam citra mikroskop.<br><br>
+                        <b>Image Reconstruction:</b><br>
+                        Proses <span class="highlight">membangun kembali citra</span> dari data yang tidak lengkap atau dari representasi lain.<br>
+                        Contoh: Rekonstruksi citra CT Scan dari proyeksi sinar-X, inverse FFT.`
+                    },
+                    {
+                        label: "💡 Poin Penting",
+                        type: "origin",
+                        content: `<b>Fokus Utama:</b><br>
+                        • Compression → UKURAN (storage/transmisi)<br>
+                        • Analysis → INFORMASI (ekstrak fitur/data)<br>
+                        • Reconstruction → MEMBANGUN KEMBALI (dari data tidak lengkap)<br><br>
+                        <b>Contoh Lossy vs Lossless harus ditulis!</b>`
+                    }
+                ]
+            },
+            {
+                title: "Citra dan Pengolahan Citra",
+                question: "Jelaskan pengertian Citra dan Pengolahan Citra Digital!",
+                dramaTrigger: "🎭 Citra = FOTO dalam bahasa komputer (angka-angka). Pengolahan Citra = Edit foto level DEWA (matematika).",
+                sections: [
+                    {
+                        label: "🧠 Cara Ingat (Drama)",
+                        type: "drama",
+                        content: `<b>Citra</b> = Apa yang kamu lihat di layar itu sebenarnya <span class="keyword">jutaan angka</span> yang disusun rapi. Setiap titik (pixel) punya "nomor" yang menentukan warnanya.<br><br>
+                        <b>Pengolahan Citra</b> = Kamu manipulasi angka-angka itu pakai matematika. Mau bikin terang? Tambah angkanya. Mau blur? Rata-ratakan dengan tetangga. Mau deteksi tepi? Cari perbedaan angka yang drastis.<br><br>
+                        Intinya: <span class="keyword">Input gambar → Proses matematika → Output gambar lebih baik/informasi</span>`
+                    },
+                    {
+                        label: "📝 Jawaban Formal UTS",
+                        type: "formal",
+                        content: `<b>Citra (Image):</b><br>
+                        Representasi visual dari suatu objek dalam bentuk <span class="highlight">fungsi dua dimensi f(x,y)</span>, di mana x dan y adalah koordinat spasial dan nilai f adalah intensitas/warna pada titik tersebut.<br><br>
+                        <b>Citra Digital:</b><br>
+                        Citra yang telah <span class="highlight">didiskritisasi</span> baik dalam koordinat spasial (sampling) maupun intensitas (kuantisasi), sehingga dapat diproses oleh komputer.<br><br>
+                        <b>Pengolahan Citra Digital:</b><br>
+                        Bidang ilmu yang mempelajari teknik-teknik <span class="highlight">manipulasi dan analisis citra</span> menggunakan komputer untuk:<br>
+                        1. Meningkatkan kualitas visual (Enhancement)<br>
+                        2. Mengembalikan citra rusak (Restoration)<br>
+                        3. Mengekstrak informasi (Analysis)<br>
+                        4. Mengompres data (Compression)`
+                    },
+                    {
+                        label: "💡 Poin Penting",
+                        type: "origin",
+                        content: `<b>Kata kunci yang WAJIB:</b><br>
+                        • Citra → "fungsi f(x,y)", "koordinat spasial", "intensitas"<br>
+                        • Citra Digital → "diskritisasi", "sampling", "kuantisasi"<br>
+                        • Pengolahan → "manipulasi", "analisis", sebutkan 4 tujuan utama`
+                    }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // DATA TEKNIK KOMPILASI - FIRST & FOLLOW SET
+        // ==========================================
+        const tkFirstFollowQuestions = [
+            {
+                title: "Skenario 1: Level Dasar",
+                question: "Tentukan First dan Follow Set dari Grammar berikut:",
+                grammar: `S → aB
+B → c | d`,
+                dramaTrigger: "🎭 FIRST = Anak Emas (siapa yang muncul PERTAMA). FOLLOW = Stalker (siapa yang NGINTIP di belakang).",
+                sections: [
+                    {
+                        label: "🧠 Cara Ingat (Drama)",
+                        type: "drama",
+                        content: `<b>FIRST(B):</b> Si B mau tampil. Dia bisa jadi 'c' atau 'd'. Jadi anak emasnya adalah <span class="keyword">{c, d}</span>.<br><br>
+                        <b>FIRST(S):</b> Si S mau tampil. Dia mulai dengan 'a'. Titik. Anak emasnya = <span class="keyword">{a}</span>.<br><br>
+                        <b>FOLLOW(S):</b> S adalah bos besar (start symbol). Stalkernya otomatis si Dollar = <span class="keyword">{$}</span>.<br><br>
+                        <b>FOLLOW(B):</b> Lihat "S → aB". Di belakang B ada apa? KOSONG! Kalau kosong, B nyontek punya bapaknya (S). Jadi = <span class="keyword">{$}</span>.`
+                    },
+                    {
+                        label: "📝 Jawaban Formal UTS",
+                        type: "formal",
+                        content: `<div class="code-block">
+<span class="symbol">FIRST(B)</span> <span class="arrow">=</span> <span class="terminal">{c, d}</span>
+<span class="symbol">FIRST(S)</span> <span class="arrow">=</span> <span class="terminal">{a}</span>
+
+<span class="symbol">FOLLOW(S)</span> <span class="arrow">=</span> <span class="terminal">{$}</span>  (Start symbol)
+<span class="symbol">FOLLOW(B)</span> <span class="arrow">=</span> <span class="terminal">{$}</span>  (B di akhir produksi S, ambil FOLLOW(S))
+</div>`
+                    },
+                    {
+                        label: "💡 Rumus Dasar",
+                        type: "origin",
+                        content: `<b>Aturan FIRST:</b><br>
+                        1. Jika X → terminal a, maka FIRST(X) = {a}<br>
+                        2. Jika X → ε, maka ε masuk FIRST(X)<br>
+                        3. Jika X → Y..., maka FIRST(X) termasuk FIRST(Y)<br><br>
+                        <b>Aturan FOLLOW:</b><br>
+                        1. FOLLOW(Start Symbol) selalu mengandung {$}<br>
+                        2. Jika A → αBβ, maka FIRST(β) masuk FOLLOW(B)<br>
+                        3. Jika A → αB atau β →* ε, maka FOLLOW(A) masuk FOLLOW(B)`
+                    }
+                ]
+            },
+            {
+                title: "Skenario 2: Jebakan Epsilon (ε)",
+                question: "Tentukan First dan Follow Set dari Grammar berikut:",
+                grammar: `S → A B
+A → a | ε
+B → b`,
+                dramaTrigger: "🎭 EPSILON = HANTU! Kalau A jadi hantu (hilang), otomatis B maju ke depan!",
+                sections: [
+                    {
+                        label: "🧠 Cara Ingat (Drama)",
+                        type: "drama",
+                        content: `<b>FIRST(A):</b> A bisa jadi 'a' atau jadi HANTU (ε). = <span class="keyword">{a, ε}</span><br><br>
+                        <b>FIRST(B):</b> B jadi 'b'. = <span class="keyword">{b}</span><br><br>
+                        <b>FIRST(S):</b> S mulai dengan A. Tapi A bisa jadi HANTU!<br>
+                        Kalau A hantu, siapa yang muncul? B!<br>
+                        Jadi FIRST(S) = FIRST(A) tanpa ε + FIRST(B) = <span class="keyword">{a, b}</span><br><br>
+                        <b>FOLLOW(A):</b> Lihat "S → A B". Belakang A ada B. Stalkernya A = FIRST(B) = <span class="keyword">{b}</span><br><br>
+                        <b>FOLLOW(B):</b> Belakang B kosong. Nyontek bapak (S). = <span class="keyword">{$}</span>`
+                    },
+                    {
+                        label: "📝 Jawaban Formal UTS",
+                        type: "formal",
+                        content: `<div class="code-block">
+<span class="symbol">FIRST(A)</span> <span class="arrow">=</span> <span class="terminal">{a, ε}</span>
+<span class="symbol">FIRST(B)</span> <span class="arrow">=</span> <span class="terminal">{b}</span>
+<span class="symbol">FIRST(S)</span> <span class="arrow">=</span> <span class="terminal">{a, b}</span>  
+   (Karena A bisa ε, tambahkan FIRST(B))
+
+<span class="symbol">FOLLOW(S)</span> <span class="arrow">=</span> <span class="terminal">{$}</span>
+<span class="symbol">FOLLOW(A)</span> <span class="arrow">=</span> <span class="terminal">{b}</span>  (FIRST(B), karena B di kanan A)
+<span class="symbol">FOLLOW(B)</span> <span class="arrow">=</span> <span class="terminal">{$}</span>  (B di akhir, ambil FOLLOW(S))
+</div>`
+                    },
+                    {
+                        label: "⚠️ Jebakan Epsilon",
+                        type: "origin",
+                        content: `<div class="warning-box">
+                            <span class="icon">⚠️</span>
+                            <span class="text"><b>INGAT!</b> Jika A → ε, maka saat menghitung FIRST dari produksi yang diawali A, kamu harus LANJUT ke simbol berikutnya!<br><br>
+                            S → A B → jika A = ε, maka S langsung "terlihat" B</span>
+                        </div>`
+                    }
+                ]
+            },
+            {
+                title: "Skenario 3: Complex Chain",
+                question: "Tentukan First dan Follow Set dari Grammar berikut:",
+                grammar: `S → A B C
+A → a | ε
+B → b | ε  
+C → c`,
+                dramaTrigger: "🎭 Dua HANTU berturut-turut! Kalau A dan B dua-duanya jadi hantu, C yang tampil!",
+                sections: [
+                    {
+                        label: "🧠 Cara Ingat (Drama)",
+                        type: "drama",
+                        content: `<b>FIRST:</b><br>
+                        • FIRST(A) = {a, ε} (bisa 'a' atau hantu)<br>
+                        • FIRST(B) = {b, ε} (bisa 'b' atau hantu)<br>
+                        • FIRST(C) = {c}<br>
+                        • <b>FIRST(S)</b> = A bisa hantu? Ya. B bisa hantu? Ya. Jadi S bisa mulai dengan a, b, atau c! = <span class="keyword">{a, b, c}</span><br><br>
+                        <b>FOLLOW:</b><br>
+                        • FOLLOW(S) = {$}<br>
+                        • FOLLOW(A) = Di kanannya ada B. Tapi B bisa hantu! Jadi tambah FIRST(C) juga. = <span class="keyword">{b, c}</span><br>
+                        • FOLLOW(B) = Di kanannya ada C. = <span class="keyword">{c}</span><br>
+                        • FOLLOW(C) = Paling kanan, ambil FOLLOW(S). = <span class="keyword">{$}</span>`
+                    },
+                    {
+                        label: "📝 Jawaban Formal UTS",
+                        type: "formal",
+                        content: `<div class="code-block">
+<span class="symbol">FIRST(A)</span> <span class="arrow">=</span> <span class="terminal">{a, ε}</span>
+<span class="symbol">FIRST(B)</span> <span class="arrow">=</span> <span class="terminal">{b, ε}</span>
+<span class="symbol">FIRST(C)</span> <span class="arrow">=</span> <span class="terminal">{c}</span>
+<span class="symbol">FIRST(S)</span> <span class="arrow">=</span> <span class="terminal">{a, b, c}</span>
+
+<span class="symbol">FOLLOW(S)</span> <span class="arrow">=</span> <span class="terminal">{$}</span>
+<span class="symbol">FOLLOW(A)</span> <span class="arrow">=</span> <span class="terminal">{b, c}</span>  
+   (FIRST(B) - ε, dan karena B→ε, tambah FIRST(C))
+<span class="symbol">FOLLOW(B)</span> <span class="arrow">=</span> <span class="terminal">{c}</span>  (FIRST(C))
+<span class="symbol">FOLLOW(C)</span> <span class="arrow">=</span> <span class="terminal">{$}</span>  (FOLLOW(S))
+</div>`
+                    },
+                    {
+                        label: "💡 Tips Pro",
+                        type: "origin",
+                        content: `<div class="tips-box">
+                            <div class="title">💡 Langkah Sistematis</div>
+                            <div class="content">
+                            1. Hitung FIRST semua non-terminal dari bawah ke atas<br>
+                            2. Untuk FOLLOW, mulai dari Start Symbol (isi $)<br>
+                            3. Scan setiap produksi dari KIRI ke KANAN<br>
+                            4. Jika ketemu ε, LANJUT ke simbol berikutnya<br>
+                            5. Jika mentok di akhir, ambil FOLLOW induknya
+                            </div>
+                        </div>`
+                    }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // DATA TEKNIK KOMPILASI - GRAMMAR AMBIGU
+        // ==========================================
+        const tkAmbiguQuestions = [
+            {
+                title: "Skenario 1: Operator Matematika",
+                question: "Buktikan Grammar berikut AMBIGU untuk string: id + id * id",
+                grammar: `E → E + E | E * E | id`,
+                dramaTrigger: "🎭 Satu COWOK (string) punya DUA ISTRI (pohon derivasi). SELINGKUH = AMBIGU!",
+                sections: [
+                    {
+                        label: "🧠 Cara Ingat (Drama)",
+                        type: "drama",
+                        content: `String <b>"id + id * id"</b> itu cowok buaya.<br><br>
+                        <b>Istri 1:</b> Dia nikah sama "kali dulu baru tambah"<br>
+                        → id + <span class="keyword">(id * id)</span><br><br>
+                        <b>Istri 2:</b> Dia nikah sama "tambah dulu baru kali"<br>
+                        → <span class="keyword">(id + id)</span> * id<br><br>
+                        Dua rumah tangga berbeda = <b>AMBIGU!</b>`
+                    },
+                    {
+                        label: "📝 Jawaban Formal UTS",
+                        type: "formal",
+                        content: `<b>Definisi:</b> Grammar ambigu jika <span class="highlight">satu string memiliki lebih dari satu pohon derivasi</span>.<br><br>
+                        <b>Pohon Derivasi 1:</b> (Perkalian lebih dalam)
+<div class="tree-container">
+        <span class="tree-node">E</span>
+       /|\\
+      <span class="tree-node">E</span> + <span class="tree-node">E</span>
+      |   /|\\
+     <span class="tree-leaf">id</span> <span class="tree-node">E</span> * <span class="tree-node">E</span>
+         |   |
+        <span class="tree-leaf">id</span>  <span class="tree-leaf">id</span>
+        
+Interpretasi: id + (id * id)
+</div>
+                        <b>Pohon Derivasi 2:</b> (Penjumlahan lebih dalam)
+<div class="tree-container">
+        <span class="tree-node">E</span>
+       /|\\
+      <span class="tree-node">E</span> * <span class="tree-node">E</span>
+     /|\\   |
+    <span class="tree-node">E</span> + <span class="tree-node">E</span> <span class="tree-leaf">id</span>
+    |   |
+   <span class="tree-leaf">id</span>  <span class="tree-leaf">id</span>
+   
+Interpretasi: (id + id) * id
+</div>
+                        <b>Kesimpulan:</b> Karena string "id + id * id" dapat dibentuk oleh dua pohon derivasi yang berbeda, maka grammar ini <span class="keyword">AMBIGU</span>.`
+                    },
+                    {
+                        label: "💡 Kenapa Bisa Ambigu?",
+                        type: "origin",
+                        content: `Grammar ini ambigu karena:<br><br>
+                        1. <b>Tidak ada prioritas operator</b> - + dan * setara<br>
+                        2. <b>Tidak ada aturan asosiatif</b> - bisa kiri atau kanan duluan<br><br>
+                        <b>Solusi (Grammar Tidak Ambigu):</b>
+<div class="code-block">
+E → E + T | T
+T → T * F | F
+F → id
+</div>
+                        Dengan begini, * akan selalu dievaluasi lebih dulu (prioritas lebih tinggi).`
+                    }
+                ]
+            },
+            {
+                title: "Skenario 2: Dangling Else",
+                question: "Buktikan Grammar berikut AMBIGU untuk string: if c then if c then a else a",
+                grammar: `S → if C then S | if C then S else S | a
+C → c`,
+                dramaTrigger: "🎭 Si ELSE bingung mau ikut IF yang mana. IF pertama atau IF kedua? DUA PILIHAN = AMBIGU!",
+                sections: [
+                    {
+                        label: "🧠 Cara Ingat (Drama)",
+                        type: "drama",
+                        content: `Bayangkan ada 2 cowok (IF) dan 1 cewek (ELSE).<br><br>
+                        <b>Interpretasi 1:</b> ELSE pacaran sama IF <b>dalam</b> (yang kedua)<br>
+                        → if c then <span class="keyword">(if c then a else a)</span><br><br>
+                        <b>Interpretasi 2:</b> ELSE pacaran sama IF <b>luar</b> (yang pertama)<br>
+                        → if c then <span class="keyword">(if c then a)</span> else a<br><br>
+                        Cewek bimbang antara dua cowok = <b>AMBIGU!</b>`
+                    },
+                    {
+                        label: "📝 Jawaban Formal UTS",
+                        type: "formal",
+                        content: `<b>Pohon Derivasi 1:</b> (else milik if dalam)
+<div class="tree-container">
+             <span class="tree-node">S</span>
+    _________|_________
+   if  <span class="tree-node">C</span>  then    <span class="tree-node">S</span>
+       |    ______|______
+       <span class="tree-leaf">c</span>   if <span class="tree-node">C</span> then <span class="tree-node">S</span> else <span class="tree-node">S</span>
+              |       |        |
+              <span class="tree-leaf">c</span>       <span class="tree-leaf">a</span>        <span class="tree-leaf">a</span>
+</div>
+                        <b>Pohon Derivasi 2:</b> (else milik if luar)
+<div class="tree-container">
+                  <span class="tree-node">S</span>
+    ______________|______________
+   if  <span class="tree-node">C</span>  then  <span class="tree-node">S</span>      else   <span class="tree-node">S</span>
+       |    _____|_____          |
+       <span class="tree-leaf">c</span>   if <span class="tree-node">C</span> then <span class="tree-node">S</span>         <span class="tree-leaf">a</span>
+              |       |
+              <span class="tree-leaf">c</span>       <span class="tree-leaf">a</span>
+</div>
+                        <b>Kesimpulan:</b> Grammar <span class="keyword">AMBIGU</span> karena "else" dapat diasosiasikan dengan "if" yang berbeda.`
+                    },
+                    {
+                        label: "💡 Ini Masalah Klasik!",
+                        type: "origin",
+                        content: `"Dangling Else Problem" adalah masalah klasik di compiler.<br><br>
+                        <b>Konvensi umum:</b> else selalu dipasangkan dengan if <b>terdekat</b> yang belum punya else.<br><br>
+                        <b>Solusi Grammar:</b>
+<div class="code-block">
+S → matched | unmatched
+matched → if C then matched else matched | a
+unmatched → if C then S | if C then matched else unmatched
+</div>`
+                    }
+                ]
+            },
+            {
+                title: "Skenario 3: Simbol Berulang (Paling Mudah)",
+                question: "Buktikan Grammar berikut AMBIGU untuk string: aa",
+                grammar: `S → aS | Sa | a`,
+                dramaTrigger: "🎭 String 'aa' bisa dibuat dengan MULAI KIRI atau MULAI KANAN. Dua jalan = AMBIGU!",
+                sections: [
+                    {
+                        label: "🧠 Cara Ingat (Drama)",
+                        type: "drama",
+                        content: `String <b>"aa"</b> mau dibentuk:<br><br>
+                        <b>Jalan 1:</b> Taruh 'a' di KIRI dulu, baru tambahin S<br>
+                        S → <span class="keyword">a</span>S → a<span class="keyword">a</span><br><br>
+                        <b>Jalan 2:</b> Taruh 'a' di KANAN dulu, baru tambahin S<br>
+                        S → S<span class="keyword">a</span> → <span class="keyword">a</span>a<br><br>
+                        Dua rute berbeda sampai ke tujuan sama = <b>AMBIGU!</b>`
+                    },
+                    {
+                        label: "📝 Jawaban Formal UTS",
+                        type: "formal",
+                        content: `<b>Derivasi 1:</b> (Menggunakan S → aS)
+<div class="tree-container">
+    <span class="tree-node">S</span>
+   /  \\
+  <span class="tree-leaf">a</span>    <span class="tree-node">S</span>
+        |
+        <span class="tree-leaf">a</span>
+        
+S → aS → aa
+</div>
+                        <b>Derivasi 2:</b> (Menggunakan S → Sa)
+<div class="tree-container">
+    <span class="tree-node">S</span>
+   /  \\
+  <span class="tree-node">S</span>    <span class="tree-leaf">a</span>
+  |
+  <span class="tree-leaf">a</span>
+  
+S → Sa → aa
+</div>
+                        <b>Kesimpulan:</b> String "aa" memiliki dua pohon derivasi berbeda, maka grammar <span class="keyword">AMBIGU</span>.`
+                    },
+                    {
+                        label: "💡 Tips Cepat",
+                        type: "origin",
+                        content: `<div class="tips-box">
+                            <div class="title">🎯 Cara Cepat Cek Ambigu</div>
+                            <div class="content">
+                            Jika grammar punya pola seperti ini, KEMUNGKINAN BESAR ambigu:<br><br>
+                            • <b>A → A + A</b> (operator sama di kiri dan kanan)<br>
+                            • <b>A → aA | Aa</b> (simbol bisa di kiri atau kanan)<br>
+                            • <b>if-then-else tanpa bracket</b><br><br>
+                            Cari string TERPENDEK yang bisa dibuktikan ambigu!
+                            </div>
+                        </div>`
+                    }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // DATA TEKNIK KOMPILASI - BRUTE FORCE
+        // ==========================================
+        const tkBruteForceQuestions = [
+            {
+                title: "Skenario 1: Langsung Ketemu",
+                question: "Parse string 'acd' menggunakan metode Brute Force:",
+                grammar: `1. S → aAd
+2. S → aB
+3. A → c
+4. B → cd`,
+                input: "acd",
+                dramaTrigger: "🎭 Brute Force = JOMBLO DESPERATE. Nembak satu-satu dari absen pertama. Kalau ditolak, MALU tapi LANJUT!",
+                sections: [
+                    {
+                        label: "🧠 Cara Ingat (Drama)",
+                        type: "drama",
+                        content: `Kamu mau dapetin cewek bernama <b>"acd"</b>.<br><br>
+                        <b>Langkah 1:</b> Coba PDKT pakai aturan pertama (S → aAd)<br>
+                        • 'a' cocok? ✅ Lanjut!<br>
+                        • A → c, jadi string = "acd"<br>
+                        • Cek: "acd" == "acd"? <span class="keyword">✅ MATCH! DITERIMA!</span><br><br>
+                        Beruntung langsung dapet di percobaan pertama! Gak perlu backtrack.`
+                    },
+                    {
+                        label: "📝 Jawaban Formal UTS",
+                        type: "formal",
+                        content: `<b>Input:</b> acd<br><br>
+<b>Langkah 1:</b> Pilih aturan S → aAd<br>
+• Bandingkan karakter pertama: <span class="keyword">'a' = 'a'</span> ✓ Match<br>
+• Ekspansi A menggunakan A → c<br>
+• Hasil sementara: "acd"<br><br>
+
+<b>Langkah 2:</b> Verifikasi hasil<br>
+• Bandingkan dengan input:<br>
+  - Posisi 1: 'a' = 'a' ✓<br>
+  - Posisi 2: 'c' = 'c' ✓<br>
+  - Posisi 3: 'd' = 'd' ✓<br><br>
+
+<b>Hasil:</b> String <span class="keyword">"acd" DITERIMA</span><br>
+<b>Derivasi:</b> S → aAd → acd`
+                    },
+                    {
+                        label: "💡 Kapan Backtrack?",
+                        type: "origin",
+                        content: `Pada kasus ini backtrack TIDAK diperlukan karena aturan pertama langsung berhasil.<br><br>
+                        <b>Backtrack terjadi jika:</b><br>
+                        1. Karakter tidak cocok (mismatch)<br>
+                        2. Panjang string hasil ≠ panjang input<br>
+                        3. Sudah coba semua aturan tapi gagal`
+                    }
+                ]
+            },
+            {
+                title: "Skenario 2: Butuh Backtrack",
+                question: "Parse string 'xz' menggunakan metode Brute Force:",
+                grammar: `1. S → xY
+2. S → xZ
+3. Y → y
+4. Z → z`,
+                input: "xz",
+                dramaTrigger: "🎭 Nembak cewek pertama (Y), DITOLAK! Malu? Iya. Mundur? Iya. Coba lagi ke cewek kedua (Z)? HARUS!",
+                sections: [
+                    {
+                        label: "🧠 Cara Ingat (Drama)",
+                        type: "drama",
+                        content: `Target: cewek <b>"xz"</b><br><br>
+                        <b>Percobaan 1:</b> Coba S → xY<br>
+                        • 'x' cocok ✅<br>
+                        • Y → y, jadi string = "xy"<br>
+                        • Cek: "xy" == "xz"? ❌ <span class="keyword">DITOLAK! 'y' ≠ 'z'</span><br><br>
+                        <b>BACKTRACK!</b> 😢 Mundur, batalkan Y<br><br>
+                        <b>Percobaan 2:</b> Coba S → xZ<br>
+                        • 'x' cocok ✅<br>
+                        • Z → z, jadi string = "xz"<br>
+                        • Cek: "xz" == "xz"? <span class="keyword">✅ DITERIMA!</span>`
+                    },
+                    {
+                        label: "📝 Jawaban Formal UTS",
+                        type: "formal",
+                        content: `<b>Input:</b> xz<br><br>
+<b>Langkah 1:</b> Pilih aturan S → xY<br>
+• Karakter 'x' cocok dengan input ✓<br>
+• Ekspansi Y → y<br>
+• Hasil: "xy"<br><br>
+
+<b>Langkah 2:</b> Verifikasi<br>
+• Posisi 2: 'y' ≠ 'z' <span class="keyword">✗ MISMATCH</span><br><br>
+
+<b>Langkah 3: BACKTRACK</b><br>
+• Batalkan aturan S → xY<br>
+• Pilih aturan berikutnya: S → xZ<br><br>
+
+<b>Langkah 4:</b> Ekspansi ulang<br>
+• Karakter 'x' cocok ✓<br>
+• Ekspansi Z → z<br>
+• Hasil: "xz"<br><br>
+
+<b>Langkah 5:</b> Verifikasi<br>
+• "xz" = "xz" ✓<br><br>
+
+<b>Hasil:</b> String <span class="keyword">"xz" DITERIMA</span><br>
+<b>Derivasi:</b> S → xZ → xz`
+                    },
+                    {
+                        label: "⚠️ Penting!",
+                        type: "origin",
+                        content: `<div class="warning-box">
+                            <span class="icon">⚠️</span>
+                            <span class="text"><b>Di UTS, tulis SEMUA percobaan!</b><br><br>
+                            Jangan langsung tulis yang berhasil. Dosen ingin lihat proses:<br>
+                            1. Coba aturan 1 → gagal → TULIS ALASAN GAGAL<br>
+                            2. Backtrack → TULIS "BACKTRACK"<br>
+                            3. Coba aturan 2 → berhasil</span>
+                        </div>`
+                    }
+                ]
+            },
+            {
+                title: "Skenario 3: Backtrack Berlapis",
+                question: "Parse string 'abb' menggunakan metode Brute Force:",
+                grammar: `1. S → A B
+2. A → a
+3. A → ab
+4. B → b`,
+                input: "abb",
+                dramaTrigger: "🎭 Level NIGHTMARE! Aturan A pertama gagal, coba A kedua. Backtrack DALAM backtrack!",
+                sections: [
+                    {
+                        label: "🧠 Cara Ingat (Drama)",
+                        type: "drama",
+                        content: `Target: <b>"abb"</b><br><br>
+                        <b>Percobaan 1:</b><br>
+                        • S → AB (fixed, cuma ada 1)<br>
+                        • A → a (coba yang pertama), B → b<br>
+                        • Hasil: "ab" (2 huruf)<br>
+                        • Input: "abb" (3 huruf)<br>
+                        • <span class="keyword">GAGAL! Kurang panjang!</span><br><br>
+                        <b>BACKTRACK ke A!</b> Batalkan A → a<br><br>
+                        <b>Percobaan 2:</b><br>
+                        • A → ab (coba yang kedua), B → b<br>
+                        • Hasil: "abb" (3 huruf)<br>
+                        • <span class="keyword">✅ MATCH! DITERIMA!</span>`
+                    },
+                    {
+                        label: "📝 Jawaban Formal UTS",
+                        type: "formal",
+                        content: `<b>Input:</b> abb<br><br>
+<b>Langkah 1:</b> Pilih S → AB<br><br>
+
+<b>Langkah 2:</b> Ekspansi A dengan aturan pertama (A → a)<br>
+• A = "a"<br>
+• Lanjut ekspansi B → b<br>
+• Hasil: "ab"<br><br>
+
+<b>Langkah 3:</b> Verifikasi<br>
+• Panjang hasil (2) ≠ panjang input (3)<br>
+• <span class="keyword">✗ MISMATCH</span><br><br>
+
+<b>Langkah 4: BACKTRACK ke A</b><br>
+• Batalkan A → a<br>
+• Pilih A → ab<br><br>
+
+<b>Langkah 5:</b> Ekspansi ulang<br>
+• A = "ab"<br>
+• B → b<br>
+• Hasil: "abb"<br><br>
+
+<b>Langkah 6:</b> Verifikasi<br>
+• "abb" = "abb" ✓<br><br>
+
+<b>Hasil:</b> String <span class="keyword">"abb" DITERIMA</span><br>
+<b>Derivasi:</b> S → AB → abB → abb`
+                    },
+                    {
+                        label: "💡 Tips Brute Force",
+                        type: "origin",
+                        content: `<div class="tips-box">
+                            <div class="title">🎯 Checklist Brute Force</div>
+                            <div class="content">
+                            ✓ Tulis aturan yang dipilih<br>
+                            ✓ Tulis hasil ekspansi<br>
+                            ✓ Bandingkan dengan input (KARAKTER PER KARAKTER)<br>
+                            ✓ Jika gagal, tulis "BACKTRACK" + alasannya<br>
+                            ✓ Ulangi dengan aturan berikutnya<br>
+                            ✓ Akhiri dengan "DITERIMA" atau "DITOLAK"<br>
+                            ✓ Tulis derivasi lengkap: S → ... → ... → final
+                            </div>
+                        </div>`
+                    }
+                ]
+            }
+        ];
+
+        // Lanjut ke BAGIAN 3 untuk Logic & Functions
+        // Ketik "lanjutkan" untuk mendapatkan bagian terakhir
+    </script>
+	    <script>
+        // ==========================================
+        // LANJUTAN DARI BAGIAN 2 - TAMBAHKAN SETELAH tkBruteForceQuestions
+        // ==========================================
+
+        // ==========================================
+        // GLOBAL VARIABLES
+        // ==========================================
+        let currentQuiz = null;
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+        let quizType = ''; // 'pg' atau 'essay'
+
+        // ==========================================
+        // FUNGSI PENGACAKAN (SHUFFLE)
+        // ==========================================
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function shuffleOptions(options) {
+            // Shuffle options tapi tetap update letter A, B, C, D
+            const shuffled = shuffleArray(options);
+            const letters = ['A', 'B', 'C', 'D'];
+            return shuffled.map((opt, index) => ({
+                ...opt,
+                letter: letters[index]
+            }));
+        }
+
+        // ==========================================
+        // FUNGSI MEMULAI QUIZ
+        // ==========================================
+        function startQuiz(quizId) {
+            // Reset state
+            currentQuestionIndex = 0;
+            score = 0;
+            answered = false;
+
+            // Hide menu, show quiz container
+            document.getElementById('mainMenu').classList.add('hidden');
+            document.getElementById('resultsContainer').classList.add('hidden');
+            document.getElementById('quizContainer').style.display = 'block';
+
+            // Determine quiz type and load questions
+            switch(quizId) {
+                case 'citraPG':
+                    quizType = 'pg';
+                    currentQuestions = shuffleArray(citraPGQuestions).map(q => ({
+                        ...q,
+                        options: shuffleOptions(q.options)
+                    }));
+                    break;
+                case 'citraEssay':
+                    quizType = 'essay';
+                    currentQuestions = citraEssayQuestions;
+                    break;
+                case 'tkFirstFollow':
+                    quizType = 'essay';
+                    currentQuestions = tkFirstFollowQuestions;
+                    break;
+                case 'tkAmbigu':
+                    quizType = 'essay';
+                    currentQuestions = tkAmbiguQuestions;
+                    break;
+                case 'tkBruteForce':
+                    quizType = 'essay';
+                    currentQuestions = tkBruteForceQuestions;
+                    break;
+                case 'allTK':
+                    quizType = 'essay';
+                    // Gabungkan semua soal TK
+                    currentQuestions = [
+                        ...tkFirstFollowQuestions,
+                        ...tkAmbiguQuestions,
+                        ...tkBruteForceQuestions
+                    ];
+                    break;
+                default:
+                    return;
+            }
+
+            currentQuiz = quizId;
+            renderQuestion();
+        }
+
+        // ==========================================
+        // RENDER SOAL PILIHAN GANDA
+        // ==========================================
+        function renderPGQuestion(question, index, total) {
+            const questionArea = document.getElementById('questionArea');
+            
+            questionArea.innerHTML = `
+                <div class="question-card">
+                    <span class="question-number">
+                        <span>📝</span> Soal ${index + 1} dari ${total}
+                    </span>
+                    <p class="question-text">${question.question}</p>
+                    <div class="options-container" id="optionsContainer">
+                        ${question.options.map((opt, i) => `
+                            <button class="option-btn" onclick="selectOption(${i})" data-index="${i}">
+                                <span class="option-letter">${opt.letter}</span>
+                                <span class="option-text">${opt.text}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div class="feedback" id="feedback"></div>
+                </div>
+            `;
+
+            // Update progress
+            updateProgress(index, total);
+            
+            // Hide next button until answered
+            document.getElementById('nextBtn').style.display = 'none';
+            answered = false;
+        }
+
+        // ==========================================
+        // RENDER SOAL ESSAY
+        // ==========================================
+        function renderEssayQuestion(question, index, total) {
+            const questionArea = document.getElementById('questionArea');
+            
+            let grammarHTML = '';
+            if (question.grammar) {
+                grammarHTML = `
+                    <div class="code-block" style="margin-bottom: 20px;">
+                        <pre style="margin: 0; white-space: pre-wrap;">${question.grammar}</pre>
+                    </div>
+                `;
+            }
+
+            let inputHTML = '';
+            if (question.input) {
+                inputHTML = `
+                    <div style="margin-bottom: 15px; padding: 10px 15px; background: rgba(139, 92, 246, 0.1); border-radius: 10px; border-left: 3px solid var(--accent-purple);">
+                        <b>Input String:</b> <code style="background: var(--bg-card); padding: 4px 8px; border-radius: 4px; font-size: 1.1rem;">${question.input}</code>
+                    </div>
+                `;
+            }
+
+            let sectionsHTML = question.sections.map(section => {
+                let labelClass = 'label-drama';
+                let contentClass = 'drama-style';
+                
+                if (section.type === 'formal') {
+                    labelClass = 'label-formal';
+                    contentClass = 'formal-style';
+                } else if (section.type === 'origin') {
+                    labelClass = 'label-origin';
+                    contentClass = 'origin-style';
+                }
+
+                return `
+                    <div class="answer-section">
+                        <div class="answer-label ${labelClass}">
+                            ${section.label}
+                        </div>
+                        <div class="answer-content ${contentClass}">
+                            ${section.content}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            questionArea.innerHTML = `
+                <div class="essay-card">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+                        <span class="question-number" style="margin-bottom: 0;">
+                            📖 ${index + 1} / ${total}
+                        </span>
+                        ${question.title ? `<span style="color: var(--accent-purple); font-weight: 600;">${question.title}</span>` : ''}
+                    </div>
+                    
+                    <div class="essay-question">
+                        ${question.question}
+                    </div>
+
+                    ${grammarHTML}
+                    ${inputHTML}
+
+                    ${question.dramaTrigger ? `
+                        <div style="background: linear-gradient(135deg, rgba(236, 72, 153, 0.1), rgba(139, 92, 246, 0.1)); border-radius: 12px; padding: 15px; margin-bottom: 20px; border: 1px solid rgba(236, 72, 153, 0.3);">
+                            <div style="font-weight: 700; color: var(--accent-pink); margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+                                <span>🎭</span> Trigger Ingatan (Drama Mode)
+                            </div>
+                            <div style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6;">
+                                ${question.dramaTrigger.replace('🎭 ', '')}
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    ${sectionsHTML}
+                </div>
+            `;
+
+            // Update progress
+            updateProgress(index, total);
+            
+            // Show next button for essay
+            document.getElementById('nextBtn').style.display = 'flex';
+            answered = true;
+        }
+
+        // ==========================================
+        // FUNGSI RENDER QUESTION (ROUTER)
+        // ==========================================
+        function renderQuestion() {
+            if (currentQuestionIndex >= currentQuestions.length) {
+                showResults();
+                return;
+            }
+
+            const question = currentQuestions[currentQuestionIndex];
+            const total = currentQuestions.length;
+
+            if (quizType === 'pg') {
+                renderPGQuestion(question, currentQuestionIndex, total);
+            } else {
+                renderEssayQuestion(question, currentQuestionIndex, total);
+            }
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // FUNGSI SELECT OPTION (PILIHAN GANDA)
+        // ==========================================
+        function selectOption(selectedIndex) {
+            if (answered) return;
+            answered = true;
+
+            const question = currentQuestions[currentQuestionIndex];
+            const options = document.querySelectorAll('.option-btn');
+            const feedback = document.getElementById('feedback');
+            const selectedOption = question.options[selectedIndex];
+
+            // Disable all options
+            options.forEach(opt => {
+                opt.style.pointerEvents = 'none';
+            });
+
+            // Find correct answer index
+            const correctIndex = question.options.findIndex(opt => opt.correct);
+
+            if (selectedOption.correct) {
+                // CORRECT ANSWER
+                options[selectedIndex].classList.add('correct');
+                score++;
+
+                feedback.className = 'feedback correct';
+                feedback.style.display = 'block';
+                feedback.innerHTML = `
+                    <div class="feedback-header">
+                        <span>✅</span> Benar!
+                    </div>
+                    <div class="feedback-text">
+                        ${question.explanation}
+                        <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(16, 185, 129, 0.3);">
+                            <b>📝 Jawaban Formal:</b> ${question.formalAnswer}
+                        </div>
+                    </div>
+                `;
+
+                // Auto next after 1.5 seconds
+                setTimeout(() => {
+                    nextQuestion();
+                }, 1500);
+
+            } else {
+                // WRONG ANSWER
+                options[selectedIndex].classList.add('wrong');
+                options[correctIndex].classList.add('correct');
+
+                feedback.className = 'feedback wrong';
+                feedback.style.display = 'block';
+                feedback.innerHTML = `
+                    <div class="feedback-header">
+                        <span>❌</span> Salah!
+                    </div>
+                    <div class="feedback-text">
+                        <b>Jawaban yang benar:</b> ${question.options[correctIndex].letter}. ${question.options[correctIndex].text}<br><br>
+                        ${question.explanation}
+                        <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(239, 68, 68, 0.3);">
+                            <b>📝 Jawaban Formal:</b> ${question.formalAnswer}
+                        </div>
+                    </div>
+                `;
+
+                // Show next button
+                document.getElementById('nextBtn').style.display = 'flex';
+            }
+
+            // Update score display
+            document.getElementById('scoreText').textContent = `Skor: ${score}`;
+        }
+
+        // ==========================================
+        // FUNGSI NEXT QUESTION
+        // ==========================================
+        function nextQuestion() {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex >= currentQuestions.length) {
+                showResults();
+            } else {
+                renderQuestion();
+            }
+        }
+
+        // ==========================================
+        // UPDATE PROGRESS BAR
+        // ==========================================
+        function updateProgress(current, total) {
+            const percentage = ((current + 1) / total) * 100;
+            document.getElementById('progressFill').style.width = `${percentage}%`;
+            document.getElementById('progressText').textContent = `Soal ${current + 1} dari ${total}`;
+            document.getElementById('scoreText').textContent = quizType === 'pg' ? `Skor: ${score}` : `📚 Materi`;
+        }
+
+        // ==========================================
+        // SHOW RESULTS
+        // ==========================================
+        function showResults() {
+            document.getElementById('quizContainer').style.display = 'none';
+            document.getElementById('resultsContainer').classList.remove('hidden');
+            document.getElementById('resultsContainer').style.display = 'block';
+
+            const total = currentQuestions.length;
+            let icon, title, detail;
+
+            if (quizType === 'pg') {
+                const percentage = (score / total) * 100;
+                
+                if (percentage >= 80) {
+                    icon = '🏆';
+                    title = 'Luar Biasa!';
+                    detail = 'Kamu sudah sangat siap untuk UTS!';
+                } else if (percentage >= 60) {
+                    icon = '💪';
+                    title = 'Bagus!';
+                    detail = 'Sedikit lagi, terus latihan!';
+                } else if (percentage >= 40) {
+                    icon = '📚';
+                    title = 'Perlu Belajar Lagi';
+                    detail = 'Ulangi materi yang salah ya!';
+                } else {
+                    icon = '😅';
+                    title = 'Jangan Menyerah!';
+                    detail = 'Baca ulang materi dan coba lagi!';
+                }
+
+                document.getElementById('resultsIcon').textContent = icon;
+                document.getElementById('finalScore').textContent = `${score} / ${total}`;
+                document.getElementById('resultsDetail').textContent = detail;
+                document.querySelector('.results-title').textContent = title;
+
+            } else {
+                // Essay mode
+                document.getElementById('resultsIcon').textContent = '📚';
+                document.getElementById('finalScore').textContent = `${total} Materi`;
+                document.getElementById('resultsDetail').textContent = 'Semua materi telah dipelajari! Sekarang coba quiz PG untuk tes pemahamanmu.';
+                document.querySelector('.results-title').textContent = 'Selesai!';
+            }
+        }
+
+        // ==========================================
+        // BACK TO MENU
+        // ==========================================
+        function backToMenu() {
+            document.getElementById('quizContainer').style.display = 'none';
+            document.getElementById('resultsContainer').classList.add('hidden');
+            document.getElementById('resultsContainer').style.display = 'none';
+            document.getElementById('mainMenu').classList.remove('hidden');
+
+            // Reset
+            currentQuestionIndex = 0;
+            score = 0;
+            answered = false;
+            currentQuiz = null;
+            currentQuestions = [];
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // KEYBOARD NAVIGATION
+        // ==========================================
+        document.addEventListener('keydown', function(e) {
+            if (quizType === 'pg' && !answered) {
+                // A, B, C, D keys untuk pilih jawaban
+                const keyMap = { 'a': 0, 'b': 1, 'c': 2, 'd': 3 };
+                const key = e.key.toLowerCase();
+                
+                if (keyMap.hasOwnProperty(key)) {
+                    selectOption(keyMap[key]);
+                }
+            }
+
+            // Enter atau Arrow Right untuk next
+            if ((e.key === 'Enter' || e.key === 'ArrowRight') && answered) {
+                nextQuestion();
+            }
+
+            // Escape untuk back to menu
+            if (e.key === 'Escape') {
+                backToMenu();
+            }
+        });
+
+        // ==========================================
+        // TOUCH GESTURES (SWIPE)
+        // ==========================================
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', e => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            const diff = touchStartX - touchEndX;
+
+            if (Math.abs(diff) > swipeThreshold) {
+                if (diff > 0 && answered) {
+                    // Swipe left - next question
+                    nextQuestion();
+                }
+            }
+        }
+
+        // ==========================================
+        // PARTICLES ANIMATION ENHANCEMENT
+        // ==========================================
+        function createParticle() {
+            const particles = document.querySelector('.particles');
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+            particle.style.background = `hsl(${Math.random() * 60 + 250}, 70%, 60%)`;
+            particles.appendChild(particle);
+
+            setTimeout(() => {
+                particle.remove();
+            }, 20000);
+        }
+
+        // Create particles periodically
+        setInterval(createParticle, 3000);
+
+        // ==========================================
+        // INITIALIZE
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🧠 Quiz Killer Loaded!');
+            console.log('📚 Teknik Kompilasi & Pengolahan Citra');
+            console.log('💡 Tips: Gunakan keyboard A/B/C/D untuk menjawab cepat!');
+        });
+    </script>
+</body>
+</html>
